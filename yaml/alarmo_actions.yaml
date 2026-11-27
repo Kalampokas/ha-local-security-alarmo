@@ -1,0 +1,73 @@
+alias: Security - Alarmo State Notifications & Actions
+description: Ενημερώσεις κατάστασης συναγερμού και κρίσιμη ειδοποίηση σε παραβίαση
+mode: queued
+max: 5
+
+triggers:
+  - trigger: state
+    entity_id: alarm_control_panel.alarmo
+    to: "armed_away"
+    id: "armed_away"
+  - trigger: state
+    entity_id: alarm_control_panel.alarmo
+    to: "armed_home"
+    id: "armed_home"
+  - trigger: state
+    entity_id: alarm_control_panel.alarmo
+    to: "disarmed"
+    id: "disarmed"
+  - trigger: state
+    entity_id: alarm_control_panel.alarmo
+    to: "triggered"
+    id: "triggered"
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: "armed_away"
+        sequence:
+          - action: notify.mobile_app_primary_phone
+            data:
+              title: "Συναγερμός: Οπλισμένος (Εκτός Σπιτιού)"
+              message: "Το σύστημα ασφαλείας τέθηκε σε πλήρη λειτουργία."
+              data:
+                tag: "alarmo_status"
+
+      - conditions:
+          - condition: trigger
+            id: "armed_home"
+        sequence:
+          - action: notify.mobile_app_primary_phone
+            data:
+              title: "Συναγερμός: Περιμετρική Όπλιση"
+              message: "Η περιμετρική προστασία ενεργοποιήθηκε."
+              data:
+                tag: "alarmo_status"
+
+      - conditions:
+          - condition: trigger
+            id: "disarmed"
+        sequence:
+          - action: notify.mobile_app_primary_phone
+            data:
+              title: "Συναγερμός: Αφοπλισμένος"
+              message: "Το σύστημα ασφαλείας απενεργοποιήθηκε."
+              data:
+                tag: "alarmo_status"
+
+      - conditions:
+          - condition: trigger
+            id: "triggered"
+        sequence:
+          - action: notify.mobile_app_primary_phone
+            data:
+              title: "ΠΡΟΣΟΧΗ: ΠΑΡΑΒΙΑΣΗ ΣΥΝΑΓΕΡΜΟΥ"
+              message: "Εντοπίστηκε παραβίαση ζώνης! Ελέγξτε άμεσα τον χώρο."
+              data:
+                tag: "alarmo_triggered"
+                push:
+                  sound:
+                    name: "default"
+                    critical: 1
+                    volume: 1.0
