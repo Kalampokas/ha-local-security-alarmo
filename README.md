@@ -1,2 +1,39 @@
-# ha-local-security-alarmo
-Local-first smart security &amp; critical alerts with Home Assistant, Alarmo, and Zigbee
+# Local-First Smart Security System (Home Assistant + Alarmo + Zigbee)
+
+Αρχιτεκτονική τοπικού συστήματος συναγερμού και κρίσιμων ειδοποιήσεων ασφαλείας, σχεδιασμένη ώστε να λειτουργεί **100% εκτός σύνδεσης (offline)** σε περίπτωση διακοπής internet ή αστοχίας cloud υπηρεσιών τρίτων.
+
+## Αρχιτεκτονική Συστήματος
+
+* **Κεντρικός Ελεγκτής:** Home Assistant OS (Bare-metal Mini PC) με το integration **Alarmo**
+* **Δίκτυο Αισθητήρων:** Διπλή τοπολογία Zigbee (**ZHA** & **Zigbee2MQTT**) για υψηλή διαθεσιμότητα και αποφυγή single-point-of-failure
+* **Φυσικός Έλεγχος:** Zigbee Intelligent Keypad (Frient KEPZB-110) για όπλιση/αφόπλιση με προσωπικούς κωδικούς PIN
+* **Περιμετρική & Εσωτερική Κάλυψη:**
+  * Μαγνητικές επαφές (Door/Window Contact Sensors) σε περιμετρικά ανοίγματα
+  * Αισθητήρες παρουσίας **mmWave** σε κοινόχρηστους χώρους (εξάλειψη ψευδών συναγερμών)
+  * Ανιχνευτές καπνού και διαρροής νερού (Water Leak / Smoke Sensors)
+* **Ειδοποιήσεις Υψηλής Προτεραιότητας:** Αποστολή **iOS Critical Alerts** (`critical: 1`) που παρακάμπτουν το αθόρυβο προφίλ και το Do Not Disturb σε συμβάντα παραβίασης, καπνού ή πλημμύρας
+
+---
+
+## Περιεχόμενα Repository
+
+* [`yaml/alarmo_actions.yaml`](yaml/alarmo_actions.yaml) — Αυτοματισμοί κατάστασης Alarmo (ειδοποιήσεις όπλισης/αφόπλισης, κρίσιμη ειδοποίηση παραβίασης)
+* [`yaml/critical_alerts.yaml`](yaml/critical_alerts.yaml) — Ανεξάρτητες ροές κρίσιμων ειδοποιήσεων 24/7 για διαρροή νερού και καπνό
+* [`yaml/dashboard_security_card.yaml`](yaml/dashboard_security_card.yaml) — Mobile-first κάρτα ελέγχου με δυναμικό χρωματικό περίγραμμα ανάλογα με την κατάσταση του συναγερμού
+
+---
+
+## Βασικές Αρχές Σχεδιασμού
+
+1. **Μηδενική εξάρτηση από Cloud:** Η όπλιση, η αφόπλιση από το φυσικό πληκτρολόγιο, η ανάγνωση αισθητήρων και οι τοπικές ενέργειες εκτελούνται αποκλειστικά τοπικά.
+2. **24/7 Safety Layer:** Οι ανιχνευτές διαρροής νερού και καπνού λειτουργούν ανεξάρτητα από το αν ο συναγερμός είναι οπλισμένος ή όχι.
+3. **Καθαρό UI για όλους τους χρήστες:** Άμεση εικόνα κατάστασης ασφαλείας, κρίσιμων ανοιγμάτων και παρουσίας χώρου σε κινητό και επιτοίχιο tablet.
+
+---
+
+## Προαπαιτούμενα
+
+* Home Assistant OS
+* [Alarmo](https://github.com/nielsfaber/alarmo) (μέσω HACS)
+* Zigbee Coordinator (ZHA ή Zigbee2MQTT)
+* Προαιρετικά για το dashboard card: `mushroom-cards` και `card-mod` (μέσω HACS)
